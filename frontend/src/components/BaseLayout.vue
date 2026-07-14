@@ -50,6 +50,7 @@ import { unreadNotificationsCount } from "@/data/notifications"
 import { inject } from "vue"
 
 const user = inject("$user")
+const branding = inject("$branding", {})
 
 const props = defineProps({
 	pageTitle: {

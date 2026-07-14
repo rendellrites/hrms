@@ -1,11 +1,17 @@
 <template>
 	<ion-page>
 		<ion-content class="ion-padding">
-			<div class="flex h-screen w-screen flex-col justify-center bg-white">
+			<div class="flex h-screen w-screen flex-col justify-center bg-white" :style="loginBackgroundStyle">
 				<div class="flex flex-col mx-auto gap-3 items-center">
-					<FrappeHRLogo class="h-8 w-8" />
+					<img
+						v-if="loginLogo"
+						:src="loginLogo"
+						:alt="appName"
+						class="h-16 max-w-52 object-contain"
+					/>
+					<FrappeHRLogo v-else class="h-8 w-8" />
 					<div class="text-3xl font-semibold text-gray-900 text-center">
-						{{ __("Login to Frappe HR") }}
+						{{ `${__("Login to")} ${appName}` }}
 					</div>
 				</div>
 
@@ -118,8 +124,25 @@ import FrappeHRLogo from "@/components/icons/FrappeHRLogo.vue"
 
 const branding = inject("$branding", {})
 
+const appName = computed(() => {
+	return branding.application_name || "Frappe HR"
+})
+
 const loginLogo = computed(() => {
-	return branding.login_logo || branding.application_logo
+	return branding.login_logo || branding.application_logo || null
+})
+
+const loginBackgroundStyle = computed(() => {
+	if (!branding.login_background) {
+		return {}
+	}
+
+	return {
+		backgroundImage: `url("${branding.login_background}")`,
+		backgroundSize: "cover",
+		backgroundPosition: "center",
+		backgroundRepeat: "no-repeat",
+	}
 })
 
 const email = ref(null)

@@ -2,10 +2,26 @@
 	<!-- Install PWA dialog -->
 	<Dialog v-model="showDialog">
 		<template #body-title>
-			<h2 class="text-lg font-bold">{{ `${__("Install")} ${appName}` }} </h2>
+			<h2 class="text-lg font-bold">{{ `${__("Install")} ${appName}` }}</h2>
 		</template>
 		<template #body-content>
-			<p>{{ __("Get the app on your device for easy access & a better experience!") }} </p>
+			<div class="mb-4 flex items-center gap-3">
+				<img
+					v-if="appIcon"
+					:src="appIcon"
+					:alt="appName"
+					class="h-12 w-12 rounded-xl object-contain"
+				/>
+
+				<div v-else class="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100">
+					<FeatherIcon name="download" class="h-6 w-6" />
+				</div>
+
+				<div class="font-medium">
+					{{ appName }}
+				</div>
+			</div>
+			<p>{{ __("Get the app on your device for easy access & a better experience!") }}</p>
 		</template>
 		<template #actions>
 			<Button variant="solid" @click="() => install()" class="py-5 w-full">
@@ -18,14 +34,28 @@
 	<!-- iOS installation info message -->
 	<Popover :show="iosInstallMessage" placement="bottom">
 		<template #body>
+			<div class="mb-4 flex items-center gap-3">
+				<img
+					v-if="appIcon"
+					:src="appIcon"
+					:alt="appName"
+					class="h-12 w-12 rounded-xl object-contain"
+				/>
+
+				<div v-else class="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100">
+					<FeatherIcon name="download" class="h-6 w-6" />
+				</div>
+
+				<div class="font-medium">
+					{{ appName }}
+				</div>
+			</div>
 			<div
 				class="mt-[calc(100vh-15rem)] flex flex-col gap-3 mx-2 rounded py-5 bg-blue-100 drop-shadow-xl"
 			>
-				<div
-					class="flex flex-row text-center items-center justify-between mb-1 px-3"
-				>
+				<div class="flex flex-row text-center items-center justify-between mb-1 px-3">
 					<span class="text-base text-gray-900 font-bold">
-						{{ __("Install Frappe HR") }}
+						{{ `${__("Install")} ${appName}` }}
 					</span>
 					<span class="inline-flex items-baseline">
 						<FeatherIcon
@@ -59,9 +89,17 @@ import { Dialog, Popover, FeatherIcon } from "frappe-ui"
 
 const branding = inject("$branding", {})
 
-const appName = computed(
-	() => branding.application_name || "Frappe HR"
-)
+const appName = computed(() => {
+	return branding.application_name || "Frappe HR"
+})
+
+const appIcon = computed(() => {
+	return branding.pwa_icon_192 || branding.application_logo || branding.login_logo || null
+})
+
+const installTitle = computed(() => {
+	return `${__("Install")} ${appName.value}`
+})
 
 // Initialize deferredPrompt for use later to show browser install prompt.
 const deferredPrompt = ref(null)
@@ -75,8 +113,7 @@ const isIos = () => {
 }
 
 // Detects if device is in standalone mode
-const isInStandaloneMode = () =>
-	"standalone" in window.navigator && window.navigator.standalone
+const isInStandaloneMode = () => "standalone" in window.navigator && window.navigator.standalone
 
 // Checks if should display install popup notification:
 if (isIos() && !isInStandaloneMode()) {

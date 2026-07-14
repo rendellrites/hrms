@@ -5,9 +5,9 @@
 				<div class="flex flex-col bg-white shadow-sm p-4">
 					<div class="flex flex-row justify-between items-center">
 						<div class="flex flex-row items-center gap-2">
-							<h2 class="text-xl font-bold text-gray-900">
-								{{ props.pageTitle || __("Frappe HR") }}
-							</h2>
+							<h1>
+								{{ branding.application_name || __("Frappe HR") }}
+							</h1>
 						</div>
 						<div class="flex flex-row items-center gap-3 ml-auto">
 							<router-link
@@ -24,15 +24,8 @@
 									</span>
 								</span>
 							</router-link>
-							<router-link
-								:to="{ name: 'Profile' }"
-								class="flex flex-col items-center"
-							>
-								<Avatar
-									:image="user.data.user_image"
-									:label="user.data.first_name"
-									size="xl"
-								/>
+							<router-link :to="{ name: 'Profile' }" class="flex flex-col items-center">
+								<Avatar :image="user.data.user_image" :label="user.data.first_name" size="xl" />
 							</router-link>
 						</div>
 					</div>

@@ -2,7 +2,7 @@
 	<!-- Install PWA dialog -->
 	<Dialog v-model="showDialog">
 		<template #body-title>
-			<h2 class="text-lg font-bold">{{ __("Install Frappe HR") }} </h2>
+			<h2 class="text-lg font-bold">{{ `${__("Install")} ${appName}` }} </h2>
 		</template>
 		<template #body-content>
 			<p>{{ __("Get the app on your device for easy access & a better experience!") }} </p>
@@ -53,9 +53,15 @@
 </template>
 
 <script setup>
-import { ref } from "vue"
+import { ref, inject, computed } from "vue"
 
 import { Dialog, Popover, FeatherIcon } from "frappe-ui"
+
+const branding = inject("$branding", {})
+
+const appName = computed(
+	() => branding.application_name || "Frappe HR"
+)
 
 // Initialize deferredPrompt for use later to show browser install prompt.
 const deferredPrompt = ref(null)

@@ -4,6 +4,11 @@ import router from "./router"
 import { initSocket } from "./socket"
 
 import {
+	loadBrandSettings,
+	applyBrandSettings,
+} from "@/utils/branding"
+
+import {
 	Button,
 	Input,
 	setConfig,
@@ -103,7 +108,15 @@ router.isReady().then(async () => {
 		})
 	}
 
-	await translationsPlugin.isReady();
+	await translationsPlugin.isReady()
+
+	const branding = await loadBrandSettings()
+
+	applyBrandSettings(branding)
+
+	app.provide("$branding", branding)
+	window.hrmsBranding = branding
+
 	registerServiceWorker()
 	app.mount("#app")
 })

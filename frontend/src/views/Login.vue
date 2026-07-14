@@ -44,7 +44,12 @@
 								class="flex items-center justify-center gap-2 transition-colors focus:outline-none text-gray-800 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 focus-visible:ring focus-visible:ring-gray-400 h-7 text-base p-2 rounded"
 								:href="provider.auth_url"
 							>
-								<img class="h-4 w-4" :src="provider.icon" :alt="provider.provider_name" />
+								<img
+									v-if="loginLogo"
+									:src="loginLogo"
+									:alt="branding.application_name || 'HR'"
+									class="h-16 max-w-48 object-contain"
+								/>
 								<span>Login with {{ provider.provider_name }}</span>
 							</a>
 						</div>
@@ -54,7 +59,7 @@
 
 			<Dialog v-model="resetPassword.showDialog">
 				<template #body-title>
-					<h2 class="text-lg font-bold">{{ __("Reset Password") }} </h2>
+					<h2 class="text-lg font-bold">{{ __("Reset Password") }}</h2>
 				</template>
 				<template #body-content>
 					<p>
@@ -106,10 +111,16 @@
 
 <script setup>
 import { IonPage, IonContent } from "@ionic/vue"
-import { inject, reactive, ref } from "vue"
+import { inject, reactive, ref, computed } from "vue"
 import { Input, Button, ErrorMessage, Dialog, createResource } from "frappe-ui"
 
 import FrappeHRLogo from "@/components/icons/FrappeHRLogo.vue"
+
+const branding = inject("$branding", {})
+
+const loginLogo = computed(() => {
+	return branding.login_logo || branding.application_logo
+})
 
 const email = ref(null)
 const password = ref(null)

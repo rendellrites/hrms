@@ -3,19 +3,7 @@ import App from "./App.vue"
 import router from "./router"
 import { initSocket } from "./socket"
 
-import {
-	loadBrandSettings,
-	applyBrandSettings,
-} from "@/utils/branding"
-
-import {
-	Button,
-	Input,
-	setConfig,
-	frappeRequest,
-	resourcesPlugin,
-	FormControl,
-} from "frappe-ui"
+import { Button, Input, setConfig, frappeRequest, resourcesPlugin, FormControl } from "frappe-ui"
 import { translationsPlugin } from "./plugins/translationsPlugin.js"
 import EmptyState from "@/components/EmptyState.vue"
 
@@ -72,9 +60,7 @@ const registerServiceWorker = async () => {
 
 		try {
 			config = await window.frappePushNotification.fetchWebConfig()
-			serviceWorkerURL = `${serviceWorkerURL}?config=${encodeURIComponent(
-				JSON.stringify(config)
-			)}`
+			serviceWorkerURL = `${serviceWorkerURL}?config=${encodeURIComponent(JSON.stringify(config))}`
 		} catch (err) {
 			console.error("Failed to fetch FCM config", err)
 		}
@@ -98,6 +84,44 @@ const registerServiceWorker = async () => {
 	}
 }
 
+async function initializeBranding(app) {
+	try {
+		const brandingModuleUrl =
+			"/assets/legionerpapp/hrms_branding/branding.js"
+
+		const brandingModule = await import(
+			/* @vite-ignore */
+			brandingModuleUrl
+		)
+
+		const branding =
+			await brandingModule.loadBrandSettings()
+
+		brandingModule.applyBrandSettings(branding)
+
+		app.provide("$branding", branding)
+		window.hrmsBranding = branding
+
+		return branding
+	} catch (error) {
+		console.error(
+			"Failed to initialize custom branding:",
+			error
+		)
+
+		const fallback = {
+			enabled: false,
+			application_name: "Frappe HR",
+			short_name: "Frappe HR",
+		}
+
+		app.provide("$branding", fallback)
+		window.hrmsBranding = fallback
+
+		return fallback
+	}
+}
+
 router.isReady().then(async () => {
 	if (import.meta.env.DEV) {
 		await frappeRequest({
@@ -110,14 +134,8 @@ router.isReady().then(async () => {
 
 	await translationsPlugin.isReady()
 
-	const branding = await loadBrandSettings()
-
-	applyBrandSettings(branding)
-
-	app.provide("$branding", branding)
-	window.hrmsBranding = branding
-
 	registerServiceWorker()
+	await initializeBranding(app)
 	app.mount("#app")
 })
 
@@ -143,10 +161,7 @@ router.beforeEach(async (to, _, next) => {
 		await employeeResource.promise
 		// user should be an employee to access the app
 		// since all views are employee specific
-		if (
-			!employeeResource?.data ||
-			employeeResource?.data?.user_id !== userResource.data.name
-		) {
+		if (!employeeResource?.data || employeeResource?.data?.user_id !== userResource.data.name) {
 			next({ name: "InvalidEmployee" })
 		} else if (to.name === "Login") {
 			next({ name: "Home" })

@@ -217,6 +217,35 @@ export const SHIFT_REQUEST_FIELDS = [
 	},
 ]
 
+export const OVERTIME_REQUEST_FIELDS = [
+	{
+		fieldname: "name",
+		label: "ID",
+		fieldtype: "Data",
+	},
+	{
+		fieldname: "ot_type",
+		label: "OT Type",
+		fieldtype: "Select",
+	},
+	{
+		fieldname: "status",
+		label: "Status",
+		fieldtype: "Select",
+	},
+	{
+		fieldname: "reason",
+		label: "Reason",
+		fieldtype: "Small Text",
+	},
+	{
+		fieldname: "attendance_details",
+		label: "Attendance Details",
+		fieldtype: "Table",
+		componentName: "OvertimeDetails",
+	},
+]
+
 export const EMPLOYEE_CHECKIN_FIELDS = [
 	{
 		fieldname: "name",

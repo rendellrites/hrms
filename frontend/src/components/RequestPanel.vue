@@ -22,11 +22,13 @@ import RequestList from "@/components/RequestList.vue"
 import { myAttendanceRequests, myShiftRequests, teamShiftRequests, teamAttendanceRequests } from "@/data/attendance"
 import { myClaims, teamClaims } from "@/data/claims"
 import { myLeaves, teamLeaves } from "@/data/leaves"
+import { myOvertimeRequests } from "@/data/overtime"
 
 import AttendanceRequestItem from "@/components/AttendanceRequestItem.vue"
 import ExpenseClaimItem from "@/components/ExpenseClaimItem.vue"
 import LeaveRequestItem from "@/components/LeaveRequestItem.vue"
 import ShiftRequestItem from "@/components/ShiftRequestItem.vue"
+import OvertimeRequestItem from "@/components/OvertimeRequestItem.vue"
 
 import { useListUpdate } from "@/composables/realtime"
 
@@ -36,15 +38,21 @@ const socket = inject("$socket")
 const TAB_BUTTONS = ["My Requests", "Team Requests"] // __("My Requests"), __("Team Requests")
 
 const myRequests = computed(() =>
-	updateRequestDetails(myLeaves, myClaims, myShiftRequests, myAttendanceRequests)
+	updateRequestDetails(
+		myLeaves,
+		myClaims,
+		myShiftRequests,
+		myAttendanceRequests,
+		myOvertimeRequests
+	)
 )
 
 const teamRequests = computed(() =>
 	updateRequestDetails(teamLeaves, teamClaims, teamShiftRequests, teamAttendanceRequests)
 )
 
-function updateRequestDetails(leaves, claims, shiftRequests, attendanceRequests) {
-	const requests = [leaves, claims, shiftRequests, attendanceRequests].reduce(
+function updateRequestDetails(leaves, claims, shiftRequests, attendanceRequests, overtimeRequests) {
+	const requests = [leaves, claims, shiftRequests, attendanceRequests, overtimeRequests].reduce(
 		(acc, resource) => acc.concat(resource?.data || []),
 		[]
 	)
@@ -54,6 +62,7 @@ function updateRequestDetails(leaves, claims, shiftRequests, attendanceRequests)
 		"Expense Claim": ExpenseClaimItem,
 		"Shift Request": ShiftRequestItem,
 		"Attendance Request": AttendanceRequestItem,
+		"Overtime Request": OvertimeRequestItem,
 	}
 	requests.forEach((request) => {
 		request.component = markRaw(componentMap[request.doctype])
@@ -76,5 +85,6 @@ onMounted(() => {
 	useListUpdate(socket, "Expense Claim", () => teamClaims.reload())
 	useListUpdate(socket, "Shift Request", () => teamShiftRequests.reload())
 	useListUpdate(socket, "Attendance Request", () => teamAttendanceRequests.reload())
+	useListUpdate(socket, "Overtime Request", () => myOvertimeRequests.reload())
 })
 </script>

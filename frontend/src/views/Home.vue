@@ -23,6 +23,7 @@ import LeaveIcon from "@/components/icons/LeaveIcon.vue"
 import ExpenseIcon from "@/components/icons/ExpenseIcon.vue"
 import EmployeeAdvanceIcon from "@/components/icons/EmployeeAdvanceIcon.vue"
 import SalaryIcon from "@/components/icons/SalaryIcon.vue"
+import OvertimeIcon from "@/components/icons/OvertimeIcon.vue"
 
 const __ = inject("$translate")
 
@@ -36,6 +37,11 @@ const quickLinks = [
 		icon: markRaw(ShiftIcon),
 		title: __("Request a Shift"),
 		route: "ShiftRequestFormView",
+	},
+	{
+		icon: markRaw(OvertimeIcon),
+		title: __("Request Overtime"),
+		route: "OvertimeRequestFormView",
 	},
 	{
 		icon: markRaw(LeaveIcon),

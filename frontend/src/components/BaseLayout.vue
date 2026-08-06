@@ -10,6 +10,15 @@
 							</h1>
 						</div>
 						<div class="flex flex-row items-center gap-3 ml-auto">
+							<button
+								class="flex flex-col items-center"
+								type="button"
+								:aria-label="__('Refresh')"
+								:title="__('Refresh')"
+								@click="refreshPage"
+							>
+								<FeatherIcon name="refresh-cw" class="h-5 w-5" />
+							</button>
 							<router-link
 								:to="{ name: 'Notifications' }"
 								v-slot="{ navigate }"
@@ -51,6 +60,7 @@ import { inject } from "vue"
 
 const user = inject("$user")
 const branding = inject("$branding", {})
+const __ = inject("$translate")
 
 const props = defineProps({
 	pageTitle: {
@@ -59,4 +69,8 @@ const props = defineProps({
 		default: "",
 	},
 })
+
+function refreshPage() {
+	window.location.reload()
+}
 </script>
